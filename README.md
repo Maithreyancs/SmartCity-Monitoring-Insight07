@@ -11,8 +11,6 @@
 | Primary Live Deployment URL                     | http://smartcity-monitoring.duckdns.org                         |
 | AWS Public IP – Direct Access (Mobile & Laptop) | http://32.236.225.155                                           |
 
----
-
 ## 1. Project Introduction & Overview
 
 **Smart City Monitoring** is a full-stack, cloud-based urban intelligence platform designed to monitor and manage city infrastructure and services. It unifies **Traffic Intelligence**, **Utilities Monitoring**, and **Public Safety** into a single web platform, backed by **AI/ML forecasting**, an **AI Chatbot (RAG + Agentic Reporting)**, and **S3-primary cloud storage with SQLite fallback**.
@@ -55,88 +53,103 @@ The Smart City Monitoring platform consists of six major modules.
 
 ## 3. Technology Stack
 
-| Layer              | Technology                              | Version / Details                                         |
-| ------------------ | --------------------------------------- | --------------------------------------------------------- |
-| **Frontend**       | React.js, TypeScript, Vite, HTML5, CSS3 | React `18.3.1`, TypeScript `5.7.2`, Vite `6.0.5`          |
-| **UI & Charts**    | Tailwind CSS, Recharts, Lucide React    | Tailwind `3.4.17`, Recharts `2.15.0`, Lucide `0.468.0`    |
-| **Backend**        | Python, FastAPI, Uvicorn                | Python `3.12`, FastAPI `0.115.6`, Uvicorn `0.34.0`        |
-| **Database**       | SQLite (via SQLAlchemy)                 | SQLAlchemy `2.0.36`, `backend/smart_city.db`              |
-| **ML & Data**      | scikit-learn, pandas, numpy, scipy      | `scikit-learn 1.6.1`, `pandas 2.2.3`                      |
-| **Web Server**     | Nginx                                   | Serves React build (`/var/www/smartcity`) & reverse proxy |
-| **Cloud Platform** | AWS (EC2, IAM, CloudWatch)              | Ubuntu EC2 instance                                       |
-| **Domain / DNS**   | DuckDNS                                 | `smartcity-monitoring.duckdns.org`                        |
-| **Cloud Storage**  | Amazon S3 via Floci S3 workflow (`boto3`)  | `boto3 1.44.11` with SQLite fallback                      |
+| Layer              | Technology                                | Version / Details                                         |
+| ------------------ | ----------------------------------------- | --------------------------------------------------------- |
+| **Frontend**       | React.js, TypeScript, Vite, HTML5, CSS3   | React `18.3.1`, TypeScript `5.7.2`, Vite `6.0.5`          |
+| **UI & Charts**    | Tailwind CSS, Recharts, Lucide React      | Tailwind `3.4.17`, Recharts `2.15.0`, Lucide `0.468.0`    |
+| **Backend**        | Python, FastAPI, Uvicorn                  | Python `3.12`, FastAPI `0.115.6`, Uvicorn `0.34.0`        |
+| **Database**       | SQLite (via SQLAlchemy)                   | SQLAlchemy `2.0.36`, `backend/smart_city.db`              |
+| **ML & Data**      | scikit-learn, pandas, numpy, scipy        | `scikit-learn 1.6.1`, `pandas 2.2.3`                      |
+| **Web Server**     | Nginx                                     | Serves React build (`/var/www/smartcity`) & reverse proxy |
+| **Cloud Platform** | AWS (EC2, IAM, CloudWatch)                | Ubuntu EC2 instance                                       |
+| **Domain / DNS**   | DuckDNS                                   | `smartcity-monitoring.duckdns.org`                        |
+| **Cloud Storage**  | Amazon S3 via Floci S3 workflow (`boto3`) | `boto3 1.44.11` with SQLite fallback                      |
 
 ---
 
 ## 4. System Architecture
 
-        
-================================================================================
+<div align="center">
 
-                         +----------------------+
-                         |     USER / BROWSER   |
-                         +----------+-----------+
-                                    |
-                                    v
-              +------------------------------------------+
-              |             DUCKDNS SUBDOMAIN            |
-              |    smartcity-monitoring.duckdns.org      |
-              +-------------------+----------------------+
-                                  |
-                                  v
-+---------------------+  +---------------------------+  +----------------------+
-|      AWS IAM        |  |     UBUNTU EC2 INSTANCE   |  |    AWS CLOUDWATCH    |
-|                     |  |                           |  |                      |
-| SmartCity-EC2-S3-   |<>|       CLOUD SERVER        |<>| SmartCity-Monitoring |
-| Role                |  |                           |  | -Dash                |
-|                     |  |                           |  |                      |
-| SmartCity-viewer    |  +-------------+-------------+  | CPU Utilization      |
-+---------------------+                |                +----------------------+
-                                       |
-                                       v
-                         +---------------------------+
-                         |       NGINX WEB SERVER    |
-                         +-------------+-------------+
-                                       |
-                       +---------------+---------------+
-                       |                               |
-                       v                               v
-             +--------------------+          +----------------------+
-             |    STATIC FILES    |          |    REVERSE PROXY     |
-             |                    |          |                      |
-             | /var/www/smartcity |          |      /api/v1/*       |
-             +---------+----------+          +----------+-----------+
-                       |                                |
-                       v                                v
-             +--------------------+          +----------------------+
-             | REACT + TYPESCRIPT |          |    FASTAPI BACKEND   |
-             |                    |          |                      |
-             |     FRONTEND       |          |      PORT 8000       |
-             +---------+----------+          +----------+-----------+
-                       |                                |
-                       v                                v
-             +--------------------+          +----------------------+
-             |     AMAZON S3      |<-------->|       FLOCI S3       |
-             |                    |          |                      |
-             |    CLOUD STORAGE   |          |    BOTO3 CLIENT      |
-             +--------------------+          +----------+-----------+
-                       |                                |
-                       |       S3 STORAGE +             |
-                       +------- SQL FALLBACK -----------+
-                                                        |
-                                                        v
-                                             +----------------------+
-                                             |   SQLITE DATABASE    |
-                                             |                      |
-                                             |     smart_city.db    |
-                                             +----------------------+
+<table>
+  <tr>
+    <th colspan="3" align="center">Infrastructure Layer</th>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <strong>AWS IAM</strong><br/>
+      <sub>SmartCity-EC2-S3-Role</sub><br/>
+      <sub>SmartCity-viewer (ReadOnlyAccess)</sub>
+    </td>
+    <td align="center" width="34%">
+      <strong>User / Browser</strong><br/>
+      <sub>&#8595;</sub><br/>
+      <strong>DuckDNS Subdomain</strong><br/>
+      <sub>smartcity-monitoring.duckdns.org</sub><br/>
+      <sub>&#8595;</sub><br/>
+      <strong>Ubuntu EC2 Instance</strong>
+    </td>
+    <td align="center" width="33%">
+      <strong>AWS CloudWatch</strong><br/>
+      <sub>SmartCity-Monitoring-Dashboard</sub><br/>
+      <sub>Metric: CPUUtilization</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center">&#8595;</td>
+  </tr>
+  <tr>
+    <th colspan="3" align="center">Web Server Layer</th>
+  </tr>
+  <tr>
+    <td colspan="3" align="center">
+      <strong>Nginx Web Server</strong><br/>
+      <sub>Static File Hosting (/var/www/smartcity) &nbsp;|&nbsp; Reverse Proxy (/api/v1/*)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">&#8601; Static Files</td>
+    <td align="center"></td>
+    <td align="center">&#8600; Reverse Proxy</td>
+  </tr>
+  <tr>
+    <th colspan="3" align="center">Application Layer</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>React + TypeScript Frontend</strong><br/>
+      <sub>Vite Production Build</sub>
+    </td>
+    <td align="center"></td>
+    <td align="center">
+      <strong>FastAPI Backend</strong><br/>
+      <sub>Uvicorn &bull; Port 8000</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"></td>
+    <td align="center">&#8595;</td>
+  </tr>
+  <tr>
+    <th colspan="3" align="center">Storage Layer</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Amazon S3</strong><br/>
+      <sub>Cloud Object Storage</sub>
+    </td>
+    <td align="center">
+      <strong>Existing Floci S3 Workflow</strong><br/>
+      <sub>&#8592; Boto3 S3 Client &#8594;</sub>
+    </td>
+    <td align="center">
+      <strong>SQLite Database</strong><br/>
+      <sub>smart_city.db (Primary Fallback)</sub>
+    </td>
+  </tr>
+</table>
 
-
-================================================================================
-                    END OF SYSTEM ARCHITECTURE
-================================================================================
-
+</div>
 
 ---
 
@@ -357,5 +370,3 @@ python -m pytest -v
 ## 15. Author
 
 **MAITHREYAN M** — Smart City Monitoring
-
-
